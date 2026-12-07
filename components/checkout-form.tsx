@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { FormEvent, useMemo, useState } from "react";
 import { ArrowLeft, ArrowRight, LockKeyhole, MapPin, PackageCheck, ShieldCheck, Truck, UserRound } from "lucide-react";
 import { calculateOrderTotal, deliveryOptions, DeliveryZone, formatNpr, product } from "@/lib/product";
+import { trackMetaPurchase } from "@/lib/meta-pixel";
 import { BrandLogo } from "@/components/brand-logo";
 
 type FormErrors = Record<string, string[]>;
@@ -56,6 +57,14 @@ export function CheckoutForm() {
         setServerError(result.error ?? "We could not submit your order. Please try again.");
         return;
       }
+
+      trackMetaPurchase({
+        orderId: result.order.orderId,
+        productId: product.slug,
+        productName: result.order.productName,
+        quantity: result.order.quantity,
+        value: result.order.totalPrice,
+      });
 
       const query = new URLSearchParams({
         orderId: result.order.orderId,
